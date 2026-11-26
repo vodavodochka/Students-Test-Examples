@@ -1,5 +1,6 @@
 package com.example.demo.core;
 
+import com.example.demo.exception.StudentNotFoundException;
 import com.example.demo.model.Student;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.AllArgsConstructor;
@@ -16,6 +17,7 @@ public class StudentController {
 
     private final StudentService studentService;
 
+
     @GetMapping
     public List<Student> getAllStudents() {
         return studentService.getAllStudents();
@@ -25,7 +27,11 @@ public class StudentController {
     public Optional<Student> getStudent(
             @PathVariable("studentId") Long studentId
     ) {
-        return studentService.getStudent(studentId);
+        Optional<Student> student = studentService.getStudent(studentId);
+        if (student.isPresent()) {
+            return student;
+        }
+        throw new StudentNotFoundException("Студент с id = %d не был найден в базе данных".formatted(studentId));
     }
 
     @PostMapping
